@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Comparativa: Chart.js vs ApexCharts</title>
+
+  <!-- Librerías vía CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/apexcharts@3.54.0/dist/apexcharts.min.js"></script>
+
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --chartjs-color: #4f46e5; /* Índigo */
+      --apex-color: #0d9488;    /* Verde azulado */
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    header {
+      background: var(--text);
+      color: #ffffff;
+      text-align: center;
+      padding: 2.5rem 1rem;
+    }
+
+    header h1 {
+      margin: 0 0 0.5rem;
+      font-size: 2rem;
+    }
+
+    header p {
+      margin: 0;
+      color: #cbd5e1;
+      font-size: 1rem;
+    }
+
+    main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 1.5rem 1rem 3rem;
+    }
+
+    /* Encabezados fijos de columna */
+    .lib-headers {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+      position: sticky;
+      top: 0;
+      background: var(--bg);
+      padding: 0.75rem 0;
+      z-index: 10;
+    }
+
+    .badge {
+      text-align: center;
+      padding: 0.65rem;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: #ffffff;
+      letter-spacing: 0.3px;
+    }
+
+    .badge.cjs { background-color: var(--chartjs-color); }
+    .badge.apx { background-color: var(--apex-color); }
+
+    /* Secciones por tipo de gráfica */
+    .chart-section {
+      margin-top: 1.75rem;
+    }
+
+    .section-title {
+      margin: 0 0 0.75rem;
+      font-size: 1.2rem;
+      color: var(--text);
+      border-left: 4px solid var(--text);
+      padding-left: 0.65rem;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.25rem;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+      min-width: 0; /* Evita desbordamiento en CSS Grid */
+    }
+
+    .card-subtitle {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin: 0 0 1rem;
+    }
+
+    .chart-wrapper {
+      position: relative;
+      height: 300px;
+      width: 100%;
+    }
+
+    /* Bloque desplegable para inspeccionar la sintaxis */
+    details {
+      margin-top: 1rem;
+      border-top: 1px solid var(--border);
+      padding-top: 0.75rem;
+    }
+
+    summary {
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--muted);
+      user-select: none;
+    }
+
+    summary:hover {
+      color: var(--text);
+    }
+
+    pre {
+      background: #1e293b;
+      color: #f8fafc;
+      padding: 0.85rem;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      overflow-x: auto;
+      margin: 0.6rem 0 0;
+    }
+
+    /* Tabla comparativa */
+    .table-card {
+      margin-top: 2.5rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.5rem;
+      overflow-x: auto;
+    }
+
+    .table-card h2 {
+      margin-top: 0;
+      font-size: 1.3rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+
+    th, td {
+      padding: 0.75rem 1rem;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+
+    th {
+      background-color: #f1f5f9;
+      font-weight: 700;
+    }
+
+    code {
+      background: #f1f5f9;
+      padding: 0.15rem 0.35rem;
+      border-radius: 4px;
+      font-size: 0.85em;
+    }
+
+    footer {
+      text-align: center;
+      padding: 1.5rem;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    @media (max-width: 820px) {
+      .lib-headers { display: none; }
+      .grid-2 { grid-template-columns: 1fr; }
+      .card::before {
+        content: attr(data-library);
+        display: inline-block;
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        color: var(--muted);
+        margin-bottom: 0.35rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Chart.js vs ApexCharts</h1>
+    <p>Comparación práctica de sintaxis, renderizado e interactividad con métricas de sistema</p>
+  </header>
+
+  <main>
+    <div class="lib-headers">
+      <div class="badge cjs">Chart.js (Canvas HTML5)</div>
+      <div class="badge apx">ApexCharts (SVG Interactivo)</div>
+    </div>
+
+    <!-- 1. LÍNEAS -->
+    <section class="chart-section">
+      <h2 class="section-title">1. Gráfica de Líneas — Usuarios activos mensuales (miles)</h2>
+      <div class="grid-2">
+        <div class="card" data-library="Chart.js">
+          <p class="card-subtitle">Requiere configurar <code>tension</code> para suavizar curvas.</p>
+          <div class="chart-wrapper"><canvas id="cjs-line"></canvas></div>
+          <details>
+            <summary>Ver configuración JS</summary>
+            <pre>new Chart(ctx, {
+  type: 'line',
+  data: { labels, datasets: [...] },
+  options: { responsive: true, maintainAspectRatio: false }
+});</pre>
+          </details>
+        </div>
+
+        <div class="card" data-library="ApexCharts">
+          <p class="card-subtitle">Incluye barra de herramientas (zoom y descarga) por defecto.</p>
+          <div class="chart-wrapper" id="apx-line"></div>
+          <details>
+            <summary>Ver configuración JS</summary>
+            <pre>new ApexCharts(el, {
+  chart: { type: 'line', height: 300 },
+  series: [...],
+  xaxis: { categories: labels }
+}).render();</pre>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. BARRAS AGRUPADAS -->
+    <section class="chart-section">
+      <h2 class="section-title">2. Gráfica de Barras — Latencia promedio por servicio (ms)</h2>
+      <div class="grid-2">
+        <div class="card" data-library="Chart.js">
+          <p class="card-subtitle">Agrupa automáticamente múltiples objetos dentro de <code>datasets</code>.</p>
+          <div class="chart-wrapper"><canvas id="cjs-bar"></canvas></div>
+          <details>
+            <summary>Ver configuración JS</summary>
+            <pre>new Chart(ctx, {
+  type: 'bar',
+  data: { labels: servicios, datasets: [servidorA, servidorB] }
+});</pre>
+          </details>
+        </div>
+
+        <div class="card" data-library="ApexCharts">
+          <p class="card-subtitle">Controla el ancho y redondeo mediante <code>plotOptions.bar</code>.</p>
+          <div class="chart-wrapper" id="apx-bar"></div>
+          <details>
+            <summary>Ver configuración JS</summary>
+            <pre>new ApexCharts(el, {
+  chart: { type: 'bar', height: 300 },
+  series: [servidorA, servidorB],
+  plotOptions: { bar: { borderRadius: 5 } }
+}).render();</pre>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. PASTEL -->
+    <section class="chart-section">
+      <h2 class="section-title">3. Gráfica de Pastel — Cuota de navegadores (%)</h2>
+      <div class="grid-2">
+        <div class="card" data-library="Chart.js">
+          <p class="card-subtitle">Los datos van dentro de <code>datasets[0].data</code>.</p>
+          <div class="chart-wrapper"><canvas id="cjs-pie"></canvas></div>
+          <details>
+            <summary>Ver configuración JS</summary>
+            <pre>new Chart(ctx, {
+  type: 'pie',
+  data: { labels: navegadores, datasets: [{ data: cuotas }] }
+});</pre>
+          </details>
+        </div>
+
+        <div class="card" data-library="ApexCharts">
+          <p class="card-subtitle"><code>series</code> recibe directamente un arreglo numérico plano.</p>
+          <div class="chart-wrapper" id="apx-pie"></div>
+          <details>
+            <summary>Ver configuración JS</summary>
+            <pre>new ApexCharts(el, {
+  chart: { type: 'pie', height: 300 },
+  series: cuotas,
+  labels: navegadores
+}).render();</pre>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. ÁREA -->
+    <section class="chart-section">
+      <h2 class="section-title">4. Gráfica de Área — Tráfico semanal de red (GB)</h2>
+      <div class="grid-2">
+        <div class="card" data-library="Chart.js">
+          <p class="card-subtitle">No existe <code>type: 'area'</code>; se usa <code>'line'</code> con <code>fill: true</code>.</p>
+          <div class="chart-wrapper"><canvas id="cjs-area"></canvas></div>
+          <details>
+            <summary>Ver configuración JS</summary>
+            <pre>new Chart(ctx, {
+  type: 'line',
+  data: { labels: dias, datasets: [{ fill: true, data: ... }] }
+});</pre>
+          </details>
+        </div>
+
+        <div class="card" data-library="ApexCharts">
+          <p class="card-subtitle">Tipo nativo <code>'area'</code> con degradado automático bajo la curva.</p>
+          <div class="chart-wrapper" id="apx-area"></div>
+          <details>
+            <summary>Ver configuración JS</summary>
+            <pre>new ApexCharts(el, {
+  chart: { type: 'area', height: 300 },
+  series: [descarga, subida],
+  xaxis: { categories: dias }
+}).render();</pre>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. RADAR -->
+    <section class="chart-section">
+      <h2 class="section-title">5. Gráfica de Radar — Evaluación de arquitectura (0–100)</h2>
+      <div class="grid-2">
+        <div class="card" data-library="Chart.js">
+          <p class="card-subtitle">La escala radial se ajusta en <code>options.scales.r</code>.</p>
+          <div class="chart-wrapper"><canvas id="cjs-radar"></canvas></div>
+          <details>
+            <summary>Ver configuración JS</summary>
+            <pre>new Chart(ctx, {
+  type: 'radar',
+  data: { labels: criterios, datasets: [...] },
+  options: { scales: { r: { min: 0, max: 100 } } }
+});</pre>
+          </details>
+        </div>
+
+        <div class="card" data-library="ApexCharts">
+          <p class="card-subtitle">La escala se define usando <code>yaxis.min</code> y <code>yaxis.max</code>.</p>
+          <div class="chart-wrapper" id="apx-radar"></div>
+          <details>
+            <summary>Ver configuración JS</summary>
+            <pre>new ApexCharts(el, {
+  chart: { type: 'radar', height: 300 },
+  series: [...],
+  yaxis: { min: 0, max: 100 }
+}).render();</pre>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- TABLA RESUMEN -->
+    <section class="table-card">
+      <h2>Resumen técnico comparativo</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Criterio</th>
+            <th>Chart.js</th>
+            <th>ApexCharts</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Tecnología de dibujo</strong></td>
+            <td>HTML5 <code>&lt;canvas&gt;</code> (mapa de bits)</td>
+            <td><code>&lt;svg&gt;</code> (vectores en el DOM)</td>
+          </tr>
+          <tr>
+            <td><strong>Etiqueta HTML requerida</strong></td>
+            <td>Obligatoriamente un <code>&lt;canvas&gt;</code></td>
+            <td>Cualquier contenedor <code>&lt;div&gt;</code></td>
+          </tr>
+          <tr>
+            <td><strong>Estructura de datos</strong></td>
+            <td><code>labels</code> + <code>datasets: [{ data }]</code></td>
+            <td><code>xaxis.categories</code> + <code>series: [{ data }]</code></td>
+          </tr>
+          <tr>
+            <td><strong>Controles integrados</strong></td>
+            <td>Minimalista (solo tooltips al pasar el cursor)</td>
+            <td>Toolbar nativa (zoom, paneo, descarga PNG/SVG/CSV)</td>
+          </tr>
+          <tr>
+            <td><strong>Rendimiento con miles de puntos</strong></td>
+            <td>Superior (un solo nodo en el DOM)</td>
+            <td>Menor si hay miles de nodos SVG simultáneos</td>
+          </tr>
+          <tr>
+            <td><strong>Peso aproximado (minificado)</strong></td>
+            <td>~200 KB</td>
+            <td>~500 KB</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <footer>
+    Comparativa técnica · Chart.js v4.4 vs ApexCharts v3.54
+  </footer>
+
+  <script>
+    // ==========================================
+    // DATOS COMPARTIDOS PARA AMBAS LIBRERÍAS
+    // ==========================================
+    const meses      = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun'];
+    const appMovil   = [18, 24, 29, 35, 42, 51];
+    const platWeb    = [22, 25, 24, 30, 34, 39];
+
+    const servicios  = ['Auth API', 'Pagos', 'Búsqueda', 'Notificaciones', 'Reportes'];
+    const servidorA  = [45, 78, 62, 34, 95];
+    const servidorB  = [38, 65, 54, 29, 80];
+
+    const navegadores = ['Chrome', 'Safari', 'Firefox', 'Edge', 'Otros'];
+    const cuotas      = [54, 21, 12, 9, 4];
+
+    const dias       = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
+    const descarga   = [120, 145, 132, 168, 190, 210, 175];
+    const subida     = [40, 52, 48, 61, 74, 80, 65];
+
+    const criterios  = ['Rendimiento', 'Seguridad', 'Escalabilidad', 'Mantenibilidad', 'Documentación'];
+    const monolito   = [75, 80, 55, 70, 85];
+    const microserv  = [88, 85, 95, 78, 80];
+
+    const paleta     = ['#4f46e5', '#0d9488', '#f59e0b', '#ec4899', '#64748b'];
+
+    // ==========================================
+    // 1. GRÁFICA DE LÍNEAS
+    // ==========================================
+    new Chart(document.getElementById('cjs-line'), {
+      type: 'line',
+      data: {
+        labels: meses,
+        datasets: [
+          { label: 'App Móvil', data: appMovil, borderColor: '#4f46e5', backgroundColor: '#4f46e5', tension: 0.35 },
+          { label: 'Plataforma Web', data: platWeb, borderColor: '#f59e0b', backgroundColor: '#f59e0b', tension: 0.35 }
+        ]
+      },
+      options: { responsive: true, maintainAspectRatio: false }
+    });
+
+    new ApexCharts(document.getElementById('apx-line'), {
+      chart: { type: 'line', height: 300 },
+      series: [
+        { name: 'App Móvil', data: appMovil },
+        { name: 'Plataforma Web', data: platWeb }
+      ],
+      xaxis: { categories: meses },
+      stroke: { curve: 'smooth', width: 3 },
+      colors: ['#0d9488', '#f59e0b']
+    }).render();
+
+    // ==========================================
+    // 2. GRÁFICA DE BARRAS AGRUPADAS
+    // ==========================================
+    new Chart(document.getElementById('cjs-bar'), {
+      type: 'bar',
+      data: {
+        labels: servicios,
+        datasets: [
+          { label: 'Servidor A', data: servidorA, backgroundColor: '#4f46e5', borderRadius: 4 },
+          { label: 'Servidor B', data: servidorB, backgroundColor: '#94a3b8', borderRadius: 4 }
+        ]
+      },
+      options: { responsive: true, maintainAspectRatio: false }
+    });
+
+    new ApexCharts(document.getElementById('apx-bar'), {
+      chart: { type: 'bar', height: 300 },
+      series: [
+        { name: 'Servidor A', data: servidorA },
+        { name: 'Servidor B', data: servidorB }
+      ],
+      xaxis: { categories: servicios },
+      plotOptions: { bar: { borderRadius: 4, columnWidth: '60%' } },
+      dataLabels: { enabled: false },
+      colors: ['#0d9488', '#94a3b8']
+    }).render();
+
+    // ==========================================
+    // 3. GRÁFICA DE PASTEL
+    // ==========================================
+    new Chart(document.getElementById('cjs-pie'), {
+      type: 'pie',
+      data: {
+        labels: navegadores,
+        datasets: [{ data: cuotas, backgroundColor: paleta }]
+      },
+      options: { responsive: true, maintainAspectRatio: false }
+    });
+
+    new ApexCharts(document.getElementById('apx-pie'), {
+      chart: { type: 'pie', height: 300 },
+      series: cuotas,
+      labels: navegadores,
+      colors: paleta,
+      legend: { position: 'bottom' }
+    }).render();
+
+    // ==========================================
+    // 4. GRÁFICA DE ÁREA
+    // ==========================================
+    new Chart(document.getElementById('cjs-area'), {
+      type: 'line',
+      data: {
+        labels: dias,
+        datasets: [
+          { label: 'Descarga', data: descarga, fill: true, borderColor: '#4f46e5', backgroundColor: 'rgba(79, 70, 229, 0.2)', tension: 0.35 },
+          { label: 'Subida', data: subida, fill: true, borderColor: '#0d9488', backgroundColor: 'rgba(13, 148, 136, 0.25)', tension: 0.35 }
+        ]
+      },
+      options: { responsive: true, maintainAspectRatio: false }
+    });
+
+    new ApexCharts(document.getElementById('apx-area'), {
+      chart: { type: 'area', height: 300 },
+      series: [
+        { name: 'Descarga', data: descarga },
+        { name: 'Subida', data: subida }
+      ],
+      xaxis: { categories: dias },
+      stroke: { curve: 'smooth', width: 2 },
+      dataLabels: { enabled: false },
+      colors: ['#0d9488', '#4f46e5']
+    }).render();
+
+    // ==========================================
+    // 5. GRÁFICA DE RADAR
+    // ==========================================
+    new Chart(document.getElementById('cjs-radar'), {
+      type: 'radar',
+      data: {
+        labels: criterios,
+        datasets: [
+          { label: 'Monolito', data: monolito, borderColor: '#64748b', backgroundColor: 'rgba(100, 116, 139, 0.2)' },
+          { label: 'Microservicios', data: microserv, borderColor: '#4f46e5', backgroundColor: 'rgba(79, 70, 229, 0.2)' }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: { r: { min: 0, max: 100 } }
+      }
+    });
+
+    new ApexCharts(document.getElementById('apx-radar'), {
+      chart: { type: 'radar', height: 300 },
+      series: [
+        { name: 'Monolito', data: monolito },
+        { name: 'Microservicios', data: microserv }
+      ],
+      xaxis: { categories: criterios },
+      yaxis: { min: 0, max: 100, tickAmount: 5 },
+      colors: ['#64748b', '#0d9488']
+    }).render();
+  </script>
+</body>
+</html>

@@ -23,3 +23,14 @@ Landing page completa usando solo HTML con Bootstrap
 ### Actividad 2 - recetario-casero
 
 ### Examen Segundo Parcial - recetario-casero
+
+## Tercer Parcial
+
+### Actividad 1 - portafolio
+
+### Actividad 2 - charts
+
+### Actividad 3 - dompdf
+
+### Actividad 4 - apuntes
+
